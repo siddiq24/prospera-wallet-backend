@@ -10,14 +10,20 @@ import (
 )
 
 func GetUserIDFromJWT(ctx *gin.Context) (int, error) {
-	// Ambil header Authorization
+	// cek Authorization Header
 	authHeader := ctx.GetHeader("Authorization")
-	if authHeader == "" {
-		return 0, errors.New("missing token")
-	}
+	var tokenStr string
 
-	// Buang prefix "Bearer "
-	tokenStr := strings.TrimPrefix(authHeader, "Bearer ")
+	if authHeader != "" {
+		// Buang prefix "Bearer "
+		tokenStr = strings.TrimPrefix(authHeader, "Bearer ")
+	} else {
+		// kalau header kosong, cek query param
+		tokenStr = ctx.Query("token")
+		if tokenStr == "" {
+			return 0, errors.New("missing token")
+		}
+	}
 
 	// Siapkan struct Claims
 	claims := &pkg.Claims{}
@@ -27,7 +33,6 @@ func GetUserIDFromJWT(ctx *gin.Context) (int, error) {
 		return 0, err
 	}
 
-	// Ambil UserId
 	return claims.UserId, nil
 }
 
